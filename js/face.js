@@ -32,6 +32,16 @@ const PULL_IN = 0.07, PULL_FALL = 10; // on the outline the photo is taken from 
 // jaw: how wide the loudest sound opens it. corners: how many times CORNER_REACH they go. smooth: how much of the last frame stays.
 export const DEFAULTS = { jaw: 0.2, corners: 1, smooth: 0.57 };
 export const SILENCE = { loud: 0, high: 0 };
+const FULL = { jaw: 0.44, corners: 3 }; // as far as the controls let them go when it is loud, or high
+
+// Laid over the skin while a control is moved: the mesh in white, and what that control moves in the accent colour.
+const MARKED = `attribute float heat; varying float vHeat;
+void main() { vHeat = heat; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z -= 0.0002 * gl_Position.w; }`;
+const ACCENT = 'vec3(0.424, 0.773, 0.812)';
+const LINES_LOOK = `uniform float strength, quiet; varying float vHeat;
+void main() { gl_FragColor = vec4(mix(vec3(0.957, 0.957, 0.949), ${ACCENT}, smoothstep(0.02, 0.3, vHeat)), strength * mix(quiet, 1.0, vHeat)); }`;
+const AREA_LOOK = `uniform float strength; varying float vHeat;
+void main() { gl_FragColor = vec4(${ACCENT}, strength * vHeat * 0.5); }`;
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const ease = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
@@ -183,7 +193,20 @@ gl_FragColor.a *= smoothstep(0.0, ${FADE}, vRim);`);
     wire.setIndex(LINES);
     this.wire = new THREE.LineSegments(wire, new THREE.LineBasicMaterial({ color: 0xf4f4f2, transparent: true, opacity: 0.55 }));
 
-    this.group = new THREE.Group().add(this.skin, this.mouth, this.wire);
+    this.heat = new THREE.BufferAttribute(new Float32Array(this.count), 1).setUsage(THREE.DynamicDrawUsage);
+    const over = (Kind, index, fragmentShader) => {
+      const shape = new THREE.BufferGeometry();
+      shape.setAttribute('position', this.points);
+      shape.setAttribute('heat', this.heat);
+      shape.setIndex(index);
+      const mark = new Kind(shape, new THREE.ShaderMaterial({ uniforms: { strength: { value: 0 }, quiet: { value: 0 } }, vertexShader: MARKED, fragmentShader, transparent: true, depthWrite: false }));
+      mark.renderOrder = 2;
+      mark.frustumCulled = mark.visible = false;
+      return mark;
+    };
+    this.marks = [over(THREE.Mesh, TRIANGULATION, AREA_LOOK), over(THREE.LineSegments, LINES, LINES_LOOK)];
+
+    this.group = new THREE.Group().add(this.skin, this.mouth, this.wire, ...this.marks);
   }
 
   #fillMouth() {
@@ -267,8 +290,24 @@ gl_FragColor.a *= smoothstep(0.0, ${FADE}, vRim);`);
     this.#fillMouth();
   }
 
+  // Colours what a control moves: 'jaw', 'corners', or 'smooth' for both. The further a part has moved, the stronger the colour;
+  // at rest it keeps a third, so that it can be found. strength: of all of this, 0 to 1. quiet: of the lines elsewhere.
+  mark(control, strength, quiet) {
+    for (const mark of this.marks) {
+      mark.visible = strength > 0;
+      mark.material.uniforms.strength.value = strength;
+      mark.material.uniforms.quiet.value = quiet;
+    }
+    if (!strength) return;
+    const { settings, heat } = this, both = control === 'smooth', lit = (part, full) => 0.33 + 0.67 * clamp(part / (full || 1));
+    const open = control === 'corners' ? 0 : lit(this.jaw, both ? 0.88 * settings.jaw : FULL.jaw);
+    const wide = control === 'jaw' ? 0 : lit(this.corners, both ? settings.corners : FULL.corners);
+    for (let i = 0; i < this.count; i++) heat.array[i] = Math.max(this.jawPull[i] * open, this.cornerPull[i] * wide);
+    heat.needsUpdate = true;
+  }
+
   dispose() {
-    for (const part of [this.skin, this.mouth, this.wire]) { part.geometry.dispose(); part.material.dispose(); }
+    for (const part of [this.skin, this.mouth, this.wire, ...this.marks]) { part.geometry.dispose(); part.material.dispose(); }
     this.texture.dispose();
   }
 }

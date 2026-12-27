@@ -216,20 +216,33 @@ sound.onchange = () => {
 
 const sliders = [...document.querySelectorAll('[type=range]')];
 const showSettings = () => { for (const slider of sliders) slider.value = settings[slider.name]; };
-for (const slider of sliders) slider.addEventListener('input', () => { settings[slider.name] = Number(slider.value); tryOut(slider.name === 'corners'); });
-$('reset').addEventListener('click', () => { Object.assign(settings, DEFAULTS); showSettings(); tryOut(); });
+for (const slider of sliders) {
+  slider.addEventListener('input', () => { settings[slider.name] = Number(slider.value); tryOut(slider.name); });
+  slider.addEventListener('pointerdown', () => { tryOut(slider.name); trying.held = true; });
+}
+for (const end of ['pointerup', 'pointercancel', 'blur']) addEventListener(end, () => { if (trying.held) tryOut(trying.control); trying.held = false; });
+$('reset').addEventListener('click', () => { Object.assign(settings, DEFAULTS); showSettings(); tryOut('smooth'); });
 $('reset').closest('details').addEventListener('toggle', ({ target }) => { if (target.open) target.scrollIntoView({ block: 'nearest' }); });
 
-// While a control is moved and there is no sound, the mouth goes "ah, ee, ah, ee": one moment opens the jaw, the next pulls the corners.
-const MOMENT = 420, EXERCISE = [{ loud: 0.22, high: 0.2 }, { loud: 0.07, high: 0.45 }];
-const trying = { from: 0, until: 0 };
-function tryOut(wide = false) {
+// While a control is moved, what it moves is shown in colour. Without a sound the mouth also exercises that part:
+// "ah" opens the jaw, "ee" pulls the corners.
+const MOMENT = 420, AH = { loud: 0.22, high: 0.2 }, EE = { loud: 0.07, high: 0.45 };
+const EXERCISE = { jaw: [AH, SILENCE], corners: [EE, SILENCE], smooth: [AH, EE] };
+const trying = { control: null, held: false, from: 0, until: 0 };
+function tryOut(control) {
+  if (!stage) return;
   const now = performance.now();
-  if (now > trying.until) trying.from = now - (wide ? MOMENT : 0);
-  trying.until = now + 4 * MOMENT;
+  if (control !== trying.control || !adjusting(now)) trying.from = now;
+  Object.assign(trying, { control, until: now + 4 * MOMENT });
   inRelief();
 }
-const exercise = (now) => EXERCISE[Math.floor(Math.max(0, now - trying.from) / MOMENT) % 2];
+const adjusting = (now) => trying.held || now < trying.until;
+const exercise = (now) => EXERCISE[trying.control][Math.floor(Math.max(0, now - trying.from) / MOMENT) % 2];
+function mark(control) {
+  if (stage.mark === control) return;
+  stage.mark = control;
+  for (const slider of sliders) slider.classList.toggle('moving', slider.name === control);
+}
 
 // Views
 
@@ -253,7 +266,8 @@ function tick(now) {
   before = now;
   const steps = Math.max(0, Math.round(due / FRAME));
   due -= steps * FRAME;
-  const tried = !sound.playing && now < trying.until;
+  const tried = !sound.playing && adjusting(now);
+  mark(adjusting(now) ? trying.control : null);
   if (sound.playing || tried) awake = now + 2000; // long enough to close the mouth again
   for (let i = 0; i < steps; i++) {
     const heard = tried ? exercise(now) : example && !sound.playing && !calm ? silent?.now(now) ?? SILENCE : sound.now();

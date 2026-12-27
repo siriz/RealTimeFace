@@ -7,6 +7,7 @@ const SIDEWAYS = Math.PI * 0.42;                    // how far the face may be t
 const UPRIGHT = Math.PI / 2, NOD = Math.PI * 0.2;   // and a little up and down
 const NEAR = 0.6, FAR = 1.6;                        // zoom
 const MESH_LINES = 0.55;                            // opacity
+const DIMMED = 0.25, QUIET_LINES = 0.22;             // the skin, and the mesh on it, while a control is moved
 const ACCENT = '#6cc5cf';
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -24,6 +25,8 @@ export class Stage {
     this.view = 'face';
     this.shown = 1;      // how many of the points are drawn, 0 to 1
     this.mix = 1;        // 0 mesh, 1 finished face
+    this.mark = null;    // the control that is being moved: what it moves is shown in colour
+    this.marked = { control: null, strength: 0 };
     this.turn = { side: 0, tilt: UPRIGHT, zoom: 1 };
     this.aim = { ...this.turn };
     this.sway = null;    // { from, once }: the face turns gently by itself
@@ -149,6 +152,9 @@ export class Stage {
     for (const key of ['side', 'tilt', 'zoom']) turn[key] += (aim[key] - turn[key]) * 0.16;
     this.mix += ((this.view === 'mesh' ? 0 : 1) - this.mix) * 0.14;
     if (Math.abs(this.mix - Math.round(this.mix)) < 0.004) this.mix = Math.round(this.mix);
+    const { marked } = this, shown = this.mark ? 1 : 0;
+    if (this.mark) marked.control = this.mark;
+    marked.strength = this.calm || Math.abs(shown - marked.strength) < 0.01 ? shown : marked.strength + (shown - marked.strength) * 0.16;
     if (this.view === 'photo' || this.view === 'points') return;
     this.#dress();
     this.#look(turn);
@@ -156,7 +162,9 @@ export class Stage {
   }
 
   #dress() {
-    const { skin, mouth, wire } = this.face, { mix } = this;
+    const { skin, mouth, wire } = this.face, { mix, marked } = this;
+    this.face.mark(marked.control, marked.strength, QUIET_LINES * mix);
+    skin.material.color.setScalar(1 - (1 - DIMMED) * marked.strength);
     skin.material.opacity = mix;
     skin.visible = mix > 0;
     mouth.visible = mix > 0.6;

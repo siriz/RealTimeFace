@@ -59,6 +59,7 @@ details label{display:flex;align-items:center;gap:12px;min-height:34px}details l
 input[type=range]{appearance:none;flex:1;height:26px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;cursor:pointer}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:1px solid var(--ink);border-radius:50%;background:var(--bg)}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border:1px solid var(--ink);border-radius:50%;background:var(--bg)}
+input.moving::-webkit-slider-thumb{border-color:var(--accent);background:var(--accent)}input.moving::-moz-range-thumb{border-color:var(--accent);background:var(--accent)} /* the colour of what it moves on the face */
 #reset{min-height:34px;padding:0 14px;margin-top:4px;font-size:13px}
 
 /* The face */
