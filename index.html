@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The browser itself refuses every address but this site, so a photo or a sound cannot leave the page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>RealTimeFace | One photo becomes a face that talks</title>
+<meta name="description" content="Choose a photo and it becomes a 3D face whose mouth moves with any sound. Everything runs in the browser; the photo never leaves it.">
+<meta name="theme-color" content="#060607">
+<link rel="canonical" href="https://siriz.github.io/RealTimeFace/">
+<link rel="alternate" hreflang="en" href="https://siriz.github.io/RealTimeFace/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://siriz.github.io/RealTimeFace/?lang=ja">
+<link rel="alternate" hreflang="ko" href="https://siriz.github.io/RealTimeFace/?lang=ko">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hankengrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/face.js">
+<link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="lib/three/three.module.min.js">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M6 4.2v11.6L15.5 10z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 20 20"><path d="M5.5 5.5h9v9h-9z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-hear" viewBox="0 0 20 20"><path d="M3 7.6v4.8h2.8L10 16V4L5.8 7.6zM13 7.4a4 4 0 0 1 0 5.2M15.3 5a7.2 7.2 0 0 1 0 10"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><path d="M5 9h10v7.5H5zM7 9V6.5a3 3 0 0 1 6 0V9"/></symbol>
+</svg>
+
+<header>
+  <h1>RealTimeFace</h1>
+  <p data-t="tagline"></p>
+</header>
+
+<div id="languages" role="group" data-t-label="language"></div>
+
+<section id="steps" data-t-label="steps">
+  <article data-step="1">
+    <h2><button type="button" aria-controls="photo-step"><i>1</i><span data-t="photo"></span></button></h2>
+    <div class="do" id="photo-step">
+      <button type="button" class="main" id="choose"><span data-t="photo.choose"></span></button>
+      <input type="file" id="photo-file" accept="image/*" hidden>
+      <p class="drop-hint" data-t="photo.drop"></p>
+      <p class="private"><svg aria-hidden="true"><use href="#i-lock"/></svg><span data-t="photo.private"></span></p>
+      <p class="small" data-t="photo.consent"></p>
+    </div>
+  </article>
+  <article data-step="2">
+    <h2><button type="button" aria-controls="fit-step"><i>2</i><span data-t="fit"></span></button></h2>
+    <div class="do" id="fit-step">
+      <p id="fit-how" data-t="fit.how"></p>
+      <div id="working" hidden><p role="status"></p><progress max="1"></progress></div>
+      <div id="trouble" role="alert" hidden>
+        <p><b></b> <span></span></p>
+        <div class="row"><button type="button" class="main" id="retry"></button><button type="button" id="anyway" data-t="fit.anyway"></button></div>
+      </div>
+    </div>
+  </article>
+  <article data-step="3">
+    <h2><button type="button" aria-controls="talk-step"><i>3</i><span data-t="talk"></span></button></h2>
+    <div class="do" id="talk-step">
+      <button type="button" class="main" id="sample"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+      <div class="row"><button type="button" id="mic"></button><button type="button" id="sound"></button></div>
+      <input type="file" id="sound-file" accept="audio/*" hidden>
+      <p id="sound-note" role="status"></p>
+      <dl>
+        <div><dt data-t="talk.loud"></dt><dd><i id="jaw-meter"></i></dd></div>
+        <div><dt data-t="talk.high"></dt><dd><i id="corner-meter"></i></dd></div>
+      </dl>
+      <details>
+        <summary data-t="talk.adjust"></summary>
+        <label><span data-t="talk.jaw"></span><input type="range" name="jaw" min="0" max="1" step="0.01"></label>
+        <label><span data-t="talk.corners"></span><input type="range" name="corners" min="0" max="3" step="0.05"></label>
+        <label><span data-t="talk.smooth"></span><input type="range" name="smooth" min="0" max="0.9" step="0.01"></label>
+        <button type="button" id="reset" data-t="talk.reset"></button>
+      </details>
+    </div>
+  </article>
+</section>
+
+<section id="stage" class="example" data-view="face" tabindex="0" role="group" data-t-label="stage.label">
+  <canvas class="photo"></canvas><canvas class="points"></canvas><canvas class="solid"></canvas>
+  <div id="picks"></div>
+  <p id="example" data-t="stage.example"></p>
+  <button type="button" id="hear"><svg aria-hidden="true"><use href="#i-hear"/></svg><span></span></button>
+  <button type="button" id="front" data-t="stage.front" hidden></button>
+  <p id="drop" data-t="stage.drop" aria-hidden="true"></p>
+</section>
+
+<fieldset id="views">
+  <legend data-t="views"></legend>
+  <label><input type="radio" name="view" value="photo"><b data-t="view.photo"></b><small data-t="view.photo.tell"></small></label>
+  <label><input type="radio" name="view" value="points"><b data-t="view.points"></b><small data-t="view.points.tell"></small></label>
+  <label><input type="radio" name="view" value="mesh"><b data-t="view.mesh"></b><small id="mesh-tell"></small></label>
+  <label><input type="radio" name="view" value="face" checked><b data-t="view.face"></b><small data-t="view.face.tell"></small></label>
+</fieldset>
+
+<footer>MediaPipe, three.js <a href="https://github.com/siriz/RealTimeFace" data-t="source"></a></footer>
+</body>
+</html>

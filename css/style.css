@@ -1,0 +1,131 @@
+/* Black, one-pixel lines and a single accent colour, which marks only what comes next. */
+@font-face{font-family:"Hanken Grotesk";src:url(../fonts/hankengrotesk.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{
+  --bg:#060607;--ink:#f4f4f2;--soft:#a5a6aa;--line:#2c2c30;--accent:#6cc5cf;--on-accent:#04181b;
+  --cjk:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR";--sans:"Hanken Grotesk",var(--cjk),system-ui,sans-serif;
+  --pad:32px;color-scheme:dark
+}
+:root:lang(ja){--cjk:"Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP";line-break:strict;word-break:auto-phrase}
+:root:lang(ko){word-break:keep-all}
+
+*{box-sizing:border-box;min-width:0;margin:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{height:100vh;height:100svh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+html:not(.ready) body>*{visibility:hidden} /* until the words of the language are there */
+[hidden]{display:none!important}
+button,input,a{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:22px;background:none;min-height:44px;padding:0 18px;line-height:1.25;transition:border-color .15s,background-color .15s,color .15s}
+button:disabled{opacity:.45;cursor:default}
+button svg,.private svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.main{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-color:var(--accent);background:var(--accent);color:var(--on-accent);font-weight:650}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#stage:focus-visible{outline-offset:-3px}
+small,.small{font-size:13px;line-height:1.45;color:var(--soft)}
+
+/* Name and languages */
+header{grid-area:head;padding:24px var(--pad) 0}
+h1{font-size:20px;line-height:1.2;font-weight:750;letter-spacing:-.015em}
+header p{margin-top:3px;font-size:14px;color:var(--soft)}
+#languages{grid-area:lang;display:flex;justify-content:flex-end;padding:14px calc(var(--pad) - 10px) 0}
+#languages button{border:0;border-radius:0;padding:0 10px;font-size:14px;color:var(--soft)}
+#languages [aria-pressed=true]{color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
+footer{grid-area:foot;padding:0 var(--pad) 22px;font-size:13px;color:var(--soft)}
+footer a{margin-left:14px;text-underline-offset:3px}
+
+/* The three steps: only the current one is open and coloured */
+#steps{grid-area:steps}
+h2{font-size:inherit;font-weight:inherit;border-top:1px solid var(--line)}
+h2 button{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 var(--pad);border:0;border-radius:0;font-size:17px;text-align:left;color:var(--soft)}
+h2 i{font-style:normal;font-variant-numeric:tabular-nums;width:.7em}
+.now h2{border-color:var(--accent)}.now h2 button{color:var(--ink);font-weight:650}.now h2 i{color:var(--accent)}
+.do{display:none;gap:10px;padding:2px var(--pad) 24px}.now .do{display:grid}
+.row{display:flex;gap:8px}.row button{flex:1;padding:0 12px;font-size:14px}
+.drop-hint{font-size:14px;color:var(--soft);text-align:center}
+.private{display:flex;gap:8px;margin-top:4px;font-size:14px;line-height:1.45}.private svg{margin-top:1px;color:var(--soft)}
+.private+.small{padding-left:26px;margin-top:-6px}
+#fit-how{color:var(--soft);font-size:14px}
+#working{display:grid;gap:12px;font-variant-numeric:tabular-nums}
+#trouble{display:grid;gap:14px}#trouble p{color:var(--soft);font-size:14px}#trouble b{display:block;margin-bottom:3px;font-size:15px;font-weight:650;color:var(--ink)}
+progress{appearance:none;display:block;width:100%;height:3px;border:0;background:linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat}
+progress::-webkit-progress-bar{background:none}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+#sound-note{font-size:13px;line-height:1.45;color:var(--soft)}#sound-note.bad{color:var(--ink)}
+dl{display:grid;gap:10px;margin-top:4px;font-size:13px;color:var(--soft)}dt{margin-bottom:5px}dd{height:3px;background:linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat}
+dd i{display:block;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0}
+details{font-size:14px}summary{width:max-content;padding:6px 0;color:var(--soft);cursor:pointer}
+details label{display:flex;align-items:center;gap:12px;min-height:34px}details label span{flex:0 0 6.2em}
+input[type=range]{appearance:none;flex:1;height:26px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:1px solid var(--ink);border-radius:50%;background:var(--bg)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border:1px solid var(--ink);border-radius:50%;background:var(--bg)}
+#reset{min-height:34px;padding:0 14px;margin-top:4px;font-size:13px}
+
+/* The face */
+#stage{grid-area:stage;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#stage:active{cursor:grabbing}#stage:is([data-view=photo],[data-view=points]){cursor:default}
+canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s}
+[data-view=photo] .photo,[data-view=points] .points,:is([data-view=mesh],[data-view=face]) .solid{opacity:1}[data-view=points] .photo{opacity:.42}
+#stage:not(.example) :is(#example,#hear),[data-raw] :is(#example,#hear),[data-step="3"] #hear{display:none}
+#example,#drop{position:absolute;left:12px;right:12px;text-align:center;pointer-events:none}
+#example{top:16px;font-size:13px;line-height:1.4;color:var(--soft)}
+#hear,#front{position:absolute;bottom:18px;background:var(--bg)}
+#hear{left:50%;translate:-50% 0;display:flex;align-items:center;gap:9px;padding:0 20px 0 16px;font-weight:650}
+#front{right:18px;min-height:36px;padding:0 14px;font-size:13px}
+#drop{top:50%;translate:0 -50%;font-size:18px;font-weight:650;opacity:0}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--accent);opacity:0}
+.dropping #stage::after,.dropping #drop{opacity:1}.dropping canvas{opacity:.18!important}.dropping :is(#example,#hear,#front,#picks){visibility:hidden}
+#picks button{position:absolute;min-height:0;padding:0;border-color:var(--accent);border-radius:0;background:none}
+#picks button:is(:hover,:focus-visible){background:#6cc5cf2e}
+#picks span{position:absolute;left:-1px;top:-25px;min-width:24px;padding:0 7px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:650;line-height:24px}
+
+/* What to look at */
+#views{grid-area:views;border:0;padding:0}
+legend{position:absolute;clip-path:inset(50%)}
+#views label{position:relative;display:grid;align-content:center;min-height:50px;padding:0 var(--pad) 0 calc(var(--pad) + 26px);border-top:1px solid var(--line);font-size:17px;color:var(--soft);cursor:pointer}
+#views label:last-of-type{border-bottom:1px solid var(--line)}
+#views b{font-weight:inherit}
+#views input{appearance:none;position:absolute;left:var(--pad);top:19px;width:12px;height:12px;margin:0;border:1px solid var(--soft);border-radius:50%;cursor:pointer}
+#views input:checked{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 2.5px var(--bg)}
+#views small{display:none}#views label:has(:checked){padding-block:12px 14px;color:var(--ink)}#views :checked~b{font-weight:650}#views :checked~small{display:block}
+#views label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:-3px}#views :focus-visible{outline:0}
+
+/* Wide: steps, face, views, side by side. The face is as tall as the window. */
+@media(min-width:1180px) and (min-aspect-ratio:3/2){
+  body{display:grid;grid-template:"head stage lang" auto "steps stage views" 1fr ". stage foot" auto/minmax(320px,1fr) min(100svh,100vw - 640px) minmax(320px,1fr)}
+  #stage{border-inline:1px solid var(--line)}
+  #steps,#views{margin-top:clamp(28px,13svh,190px)}
+  #steps{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  article:last-child{border-bottom:1px solid var(--line)}
+}
+/* Otherwise the steps become three tabs with one panel, and the views a row of four. */
+@media not all and (min-width:1180px) and (min-aspect-ratio:3/2){
+  :root{--pad:16px}
+  body{display:grid;grid-template:"head lang" auto "stage stage" minmax(0,1fr) "views views" auto "steps steps" auto/1fr auto}
+  header{padding:10px var(--pad) 8px}h1{font-size:17px}header p{margin:0;font-size:13px;line-height:1.35}
+  #languages{align-self:center;padding:0 8px 0 0}#languages button{padding:0 7px;font-size:13px}
+  footer{display:none}
+  #stage{border-block:1px solid var(--line)}#example{top:9px;font-size:12px}#hear{left:auto;right:10px;bottom:10px;translate:none}#front{left:10px;right:auto;bottom:10px} /* beside the chin, not on it */
+  #views{display:grid;grid-template-columns:repeat(4,1fr)}
+  #views label,#views label:has(:checked){display:grid;place-items:center;min-height:42px;padding:0 4px;border:0;border-left:1px solid var(--line);font-size:14px;text-align:center}
+  #views label:first-of-type{border-left:0}#views input{inset:0;width:100%;height:100%;border:0;border-radius:0;opacity:0}#views :checked~small{display:none}
+  #views label:has(:checked)::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink)}
+  #steps{display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:auto minmax(204px,auto);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  article{display:contents}
+  h2{grid-row:1;border-top:0;border-bottom:1px solid var(--line);margin-top:-1px;position:relative}
+  .now h2::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--accent)}.now h2{border-color:var(--line)}
+  h2 button{gap:6px;min-height:44px;padding:0 6px;justify-content:center;font-size:13.5px;line-height:1.2;text-align:left}h2 button span{text-wrap:balance}
+  .do{grid-area:2/1/3/4;align-content:start;padding:14px var(--pad) 12px;max-height:46svh;overflow-y:auto}
+  .drop-hint{display:none}
+  dl{grid-template-columns:1fr 1fr;gap:12px;margin-top:0;font-size:12px;line-height:1.3}dl div{display:grid;align-content:end}
+}
+@media not all and (min-width:1180px) and (min-aspect-ratio:3/2){@media(orientation:landscape){
+  body{grid-template:"stage head lang" auto "stage steps steps" minmax(0,1fr) "stage views views" auto/minmax(0,1fr) auto auto}
+  #steps{width:clamp(330px,34vw,380px);grid-template-rows:auto minmax(0,1fr);min-height:0}.do{max-height:none}
+  #stage{border-block:0;border-right:1px solid var(--line)}#views{border-top:1px solid var(--line)}
+}}
+@media not all and (min-width:1180px) and (min-aspect-ratio:3/2){@media(max-height:700px) and (orientation:portrait){
+  #steps{grid-template-rows:auto minmax(168px,auto)}.do{gap:8px;padding-block:10px 8px}dl dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}}
+@media(hover:hover){
+  button:hover{border-color:var(--soft)}.main:hover{border-color:var(--ink);background:var(--ink)}
+  :is(#languages button,footer a,h2 button,summary,#views label):hover{color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
