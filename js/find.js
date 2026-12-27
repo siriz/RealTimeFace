@@ -15,9 +15,9 @@ export class Problem extends Error {
 
 let finder = null, report = () => {};
 
-// Fetches the finder once. onprogress gets 0 to 1.
-export function prepare(onprogress = () => {}) {
-  report = onprogress;
+// Fetches the finder once. onprogress gets 0 to 1; the last one given is the one that is told.
+export function prepare(onprogress) {
+  if (onprogress) report = onprogress;
   finder ??= load().catch((error) => { finder = null; report = () => {}; console.error(error); throw new Problem('noFinder'); });
   return finder;
 }
