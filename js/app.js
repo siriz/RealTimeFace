@@ -202,18 +202,34 @@ function label(button, key, kind) {
   button.setAttribute('aria-pressed', on);
   button.querySelector('use')?.setAttribute('href', on ? '#i-stop' : button.id === 'hear' ? '#i-hear' : '#i-play');
 }
+// The photo and the points are flat, so whatever makes the face move shows it in 3D.
+const inRelief = () => { if (stage.view === 'photo' || stage.view === 'points') look('face'); };
+
 sound.onchange = () => {
   label($('sample'), 'talk.sample', 'sample');
   label($('hear'), 'stage.hear', 'sample');
   label($('mic'), 'talk.mic', 'mic');
   label($('sound'), 'talk.file', 'file');
   note(sound.playing === 'sample' ? 'talk.voice' : 'talk.private');
+  if (sound.playing) inRelief();
 };
 
 const sliders = [...document.querySelectorAll('[type=range]')];
 const showSettings = () => { for (const slider of sliders) slider.value = settings[slider.name]; };
-for (const slider of sliders) slider.addEventListener('input', () => { settings[slider.name] = Number(slider.value); });
-$('reset').addEventListener('click', () => { Object.assign(settings, DEFAULTS); showSettings(); });
+for (const slider of sliders) slider.addEventListener('input', () => { settings[slider.name] = Number(slider.value); tryOut(slider.name === 'corners'); });
+$('reset').addEventListener('click', () => { Object.assign(settings, DEFAULTS); showSettings(); tryOut(); });
+$('reset').closest('details').addEventListener('toggle', ({ target }) => { if (target.open) target.scrollIntoView({ block: 'nearest' }); });
+
+// While a control is moved and there is no sound, the mouth goes "ah, ee, ah, ee": one moment opens the jaw, the next pulls the corners.
+const MOMENT = 420, EXERCISE = [{ loud: 0.22, high: 0.2 }, { loud: 0.07, high: 0.45 }];
+const trying = { from: 0, until: 0 };
+function tryOut(wide = false) {
+  const now = performance.now();
+  if (now > trying.until) trying.from = now - (wide ? MOMENT : 0);
+  trying.until = now + 4 * MOMENT;
+  inRelief();
+}
+const exercise = (now) => EXERCISE[Math.floor(Math.max(0, now - trying.from) / MOMENT) % 2];
 
 // Views
 
@@ -230,16 +246,18 @@ $('front').addEventListener('click', () => { stage.front(); $('front').hidden = 
 
 // The clock. On a 60 Hz screen this is one step for every picture.
 
-let before = performance.now(), due = 0;
+let before = performance.now(), due = 0, awake = 0;
 function tick(now) {
   requestAnimationFrame(tick);
   due = Math.min(due + now - before, 5 * FRAME);
   before = now;
   const steps = Math.max(0, Math.round(due / FRAME));
   due -= steps * FRAME;
+  const tried = !sound.playing && now < trying.until;
+  if (sound.playing || tried) awake = now + 2000; // long enough to close the mouth again
   for (let i = 0; i < steps; i++) {
-    const heard = example && !sound.playing && !calm ? silent?.now(now) ?? SILENCE : sound.now();
-    if (!calm || sound.playing) stage.face.step(heard, now);
+    const heard = tried ? exercise(now) : example && !sound.playing && !calm ? silent?.now(now) ?? SILENCE : sound.now();
+    if (!calm || now < awake) stage.face.step(heard, now);
     if (step === 3) {
       $('jaw-meter').style.transform = `scaleX(${Math.min(1, heard.loud * 4)})`;
       $('corner-meter').style.transform = `scaleX(${Math.min(1, Math.max(0, heard.high - 0.25) * 3)})`;
@@ -262,7 +280,7 @@ async function start() {
     opened();
     write($('example'), 'no3d.do');
     $('stage').dataset.step = 3; // there is nothing to hear either
-    for (const control of document.querySelectorAll('#steps .do button, #views input')) control.disabled = true;
+    for (const control of document.querySelectorAll('#steps .do :is(button, input), #views input')) control.disabled = true;
     return;
   }
   stage.onturn = () => { $('front').hidden = !stage.turned; };

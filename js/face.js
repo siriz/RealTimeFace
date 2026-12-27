@@ -29,7 +29,8 @@ const THIN_LIP = 0.1;         // lips thinner than this, against the width of th
 const FADE = 0.2;             // the outermost part of the face fades out over this distance; the eyes are 2 apart
 const PULL_IN = 0.07, PULL_FALL = 10; // on the outline the photo is taken from 7% further inside, so that no ear or background shows
 
-export const DEFAULTS = { jaw: 0.2, corners: 2, smooth: 0.57 };
+// jaw: how wide the loudest sound opens it. corners: how many times CORNER_REACH they go. smooth: how much of the last frame stays.
+export const DEFAULTS = { jaw: 0.2, corners: 1, smooth: 0.57 };
 export const SILENCE = { loud: 0, high: 0 };
 
 const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -199,7 +200,7 @@ gl_FragColor.a *= smoothstep(0.0, ${FADE}, vRim);`);
     const { settings, motion } = this, talking = sound.loud > 0.05, seconds = now * 0.001;
     const follow = (value, target, keep) => value * keep + target * (1 - keep);
     this.jaw = follow(this.jaw, Math.min(1, sound.loud * 4 * settings.jaw), settings.smooth);
-    this.corners = follow(this.corners, clamp(Math.max(0, sound.high - 0.25) * 3 * settings.corners), settings.smooth);
+    this.corners = follow(this.corners, clamp((sound.high - 0.25) * 6) * settings.corners, settings.smooth);
 
     // A blink every few seconds: shut within 10 frames, open again within 10.
     if (motion.blinking <= 0 && now >= motion.blinkAt) {
