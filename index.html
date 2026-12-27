@@ -35,7 +35,7 @@
 
 <div id="languages" role="group" data-t-label="language"></div>
 
-<section id="steps" data-t-label="steps">
+<section id="steps" data-t-label="steps" inert>
   <article data-step="1">
     <h2><button type="button" aria-controls="photo-step"><i>1</i><span data-t="photo"></span></button></h2>
     <div class="do" id="photo-step">
@@ -50,7 +50,7 @@
     <h2><button type="button" aria-controls="fit-step"><i>2</i><span data-t="fit"></span></button></h2>
     <div class="do" id="fit-step">
       <p id="fit-how" data-t="fit.how"></p>
-      <div id="working" hidden><p role="status"></p><progress max="1"></progress></div>
+      <p id="working" hidden><span role="status"></span> <b></b></p>
       <div id="trouble" role="alert" hidden>
         <p><b></b> <span></span></p>
         <div class="row"><button type="button" class="main" id="retry"></button><button type="button" id="anyway" data-t="fit.anyway"></button></div>
@@ -79,16 +79,22 @@
   </article>
 </section>
 
-<section id="stage" class="example" data-view="face" tabindex="0" role="group" data-t-label="stage.label">
+<section id="stage" class="example loading" data-view="face" tabindex="0" role="group" data-t-label="stage.label">
   <canvas class="photo"></canvas><canvas class="points"></canvas><canvas class="solid"></canvas>
   <div id="picks"></div>
   <p id="example" data-t="stage.example"></p>
   <button type="button" id="hear"><svg aria-hidden="true"><use href="#i-hear"/></svg><span></span></button>
   <button type="button" id="front" data-t="stage.front" hidden></button>
   <p id="drop" data-t="stage.drop" aria-hidden="true"></p>
+  <div id="wait">
+    <p aria-hidden="true"><span></span><b></b></p>
+    <progress max="1" aria-label="Loading" data-t-label="stage.loading"></progress>
+    <small data-t="fit.once"></small>
+    <p id="slow" data-t="stage.slow">If nothing appears, check your connection and reload the page.</p>
+  </div>
 </section>
 
-<fieldset id="views">
+<fieldset id="views" inert>
   <legend data-t="views"></legend>
   <label><input type="radio" name="view" value="photo"><b data-t="view.photo"></b><small data-t="view.photo.tell"></small></label>
   <label><input type="radio" name="view" value="points"><b data-t="view.points"></b><small data-t="view.points.tell"></small></label>
@@ -96,6 +102,9 @@
   <label><input type="radio" name="view" value="face" checked><b data-t="view.face"></b><small data-t="view.face.tell"></small></label>
 </fieldset>
 
-<footer>MediaPipe, three.js <a href="https://github.com/siriz/RealTimeFace" data-t="source"></a></footer>
+<footer>
+  <p><a href="https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a>, <a href="https://threejs.org/">three.js</a>, <a href="https://supertonic3.github.io/">Supertonic 3</a></p>
+  <a href="https://github.com/siriz/RealTimeFace" data-t="source"></a>
+</footer>
 </body>
 </html>

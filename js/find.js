@@ -18,15 +18,15 @@ let finder = null, report = () => {};
 // Fetches the finder once. onprogress gets 0 to 1.
 export function prepare(onprogress = () => {}) {
   report = onprogress;
-  finder ??= load().catch((error) => { finder = null; console.error(error); throw new Problem('noFinder'); });
+  finder ??= load().catch((error) => { finder = null; report = () => {}; console.error(error); throw new Problem('noFinder'); });
   return finder;
 }
 
 async function load() {
-  const total = FILES.reduce((sum, [, size]) => sum + size, 0);
+  const total = FILES.reduce((sum, [, size]) => sum + size, 0), stop = new AbortController();
   let have = 0;
   const get = async ([name]) => {
-    const answer = await fetch(HOME + name);
+    const answer = await fetch(HOME + name, { signal: stop.signal });
     if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
     const parts = [], reader = answer.body.getReader();
     for (let part; !(part = await reader.read()).done;) {
@@ -36,7 +36,8 @@ async function load() {
     }
     return new Blob(parts, { type: name.endsWith('.wasm') ? 'application/wasm' : '' });
   };
-  const [{ FaceLandmarker }, wasm, model] = await Promise.all([import(`${HOME}vision_bundle.mjs`), ...FILES.map(get)]);
+  const [{ FaceLandmarker }, wasm, model] = await Promise.all([import(`${HOME}vision_bundle.mjs`), ...FILES.map(get)])
+    .catch((error) => { stop.abort(); throw error; }); // without one of them the others are of no use
   const files = { wasmLoaderPath: `${HOME}vision_wasm_internal.js`, wasmBinaryPath: URL.createObjectURL(wasm) };
   const modelAssetBuffer = new Uint8Array(await model.arrayBuffer());
   const start = (delegate) => FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetBuffer, delegate }, runningMode: 'IMAGE', numFaces: 8 });

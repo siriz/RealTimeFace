@@ -41,7 +41,7 @@ node server.js
 
 | パス | 内容 |
 |---|---|
-| `js/find.js` | MediaPipeで顔を見つける。写真を選ぶときだけ読み込みます |
+| `js/find.js` | MediaPipeで顔を見つける。必要なファイル約15MBは写真を選ぶときだけ読み込み、進み具合を表示します |
 | `js/face.js` | メッシュを作り、写真を貼り、動かす |
 | `js/stage.js` | 写真、点、メッシュ、顔を同じ場所に表示する |
 | `js/sound.js` | AI音声、音声ファイル、マイクの音を聞く |
@@ -50,11 +50,13 @@ node server.js
 
 ## サンプルの顔と声
 
-`examples/` の顔は、Googleの Nano Banana で作ったAIの顔で、実在の人物ではありません。声も Supertonic 3 で作ったAI音声です。
+`examples/` の顔は、Googleの Nano Banana で作ったAIの顔で、実在の人物ではありません。
+
+3つの声は、[Supertonic 3](https://supertonic3.github.io/) で作ったAI音声です。Supertonic 3 は [Supertone](https://supertone.ai) が公開している音声合成モデルで、31の言語を話し、自分のパソコンで動きます。用意されている声のうち F2 を使いました。アプリに入っているのは作った音声だけで、モデルは含まれていません。[モデル](https://huggingface.co/Supertone/supertonic-3) と [コード](https://github.com/supertone-inc/supertonic) は別に公開されています。
 
 ## ライセンス
 
-コードは [MITライセンス](LICENSE) です。次のものはそれぞれのライセンスに従い、全文は `licenses/` にあります。
+コードは [MITライセンス](LICENSE) です。次のものはそれぞれのライセンスに従います。同梱しているものの全文は `licenses/` にあります。
 
 | | 使いみち | ライセンス |
 |---|---|---|
@@ -62,5 +64,6 @@ node server.js
 | [顔のメッシュの三角形リスト](https://github.com/tensorflow/tfjs-models)、Google | 点をつなぐ | Apache 2.0 |
 | [three.js](https://github.com/mrdoob/three.js) r160 | 3D | MIT |
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | フォント | OFL 1.1 |
+| [Supertonic 3](https://supertonic3.github.io/)、Supertone | サンプルの声。モデルは含まれていません | モデル OpenRAIL-M、コード MIT |
 
 MediaPipeは、あえて 0.10.35 のままにしています。1.0.0 からは利用統計をGoogleに送るためです。

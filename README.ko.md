@@ -41,7 +41,7 @@ node server.js
 
 | 경로 | 하는 일 |
 |---|---|
-| `js/find.js` | MediaPipe로 얼굴 찾기. 사진을 고를 때만 불러옵니다 |
+| `js/find.js` | MediaPipe로 얼굴 찾기. 필요한 파일 약 15MB는 사진을 고를 때만 받고, 진행 정도를 보여 줍니다 |
 | `js/face.js` | 메시를 만들고, 사진을 입히고, 움직이기 |
 | `js/stage.js` | 사진, 점, 메시, 얼굴을 같은 자리에 보여 주기 |
 | `js/sound.js` | 목소리, 소리 파일, 마이크의 소리 듣기 |
@@ -50,11 +50,13 @@ node server.js
 
 ## 예제 얼굴과 목소리
 
-`examples/`의 얼굴은 Google의 Nano Banana로 만든 AI 얼굴이고, 실제 사람이 아닙니다. 목소리도 Supertonic 3로 만든 AI 목소리입니다.
+`examples/`의 얼굴은 Google의 Nano Banana로 만든 AI 얼굴이고, 실제 사람이 아닙니다.
+
+목소리 세 개는 [Supertonic 3](https://supertonic3.github.io/)로 만든 AI 목소리입니다. Supertonic 3는 [Supertone](https://supertone.ai)이 공개한 음성 합성 모델로, 31개 언어를 말하고 내 컴퓨터에서 돌릴 수 있습니다. 기본으로 제공되는 목소리 F2를 썼습니다. 앱에는 만들어 둔 소리만 들어 있고 모델은 들어 있지 않습니다. [모델](https://huggingface.co/Supertone/supertonic-3)과 [코드](https://github.com/supertone-inc/supertonic)는 따로 공개되어 있습니다.
 
 ## 라이선스
 
-코드는 [MIT 라이선스](LICENSE)입니다. 아래 자료는 각자의 라이선스를 따르고, 전문은 `licenses/`에 있습니다.
+코드는 [MIT 라이선스](LICENSE)입니다. 아래 자료는 각자의 라이선스를 따릅니다. 함께 넣은 것의 전문은 `licenses/`에 있습니다.
 
 | | 쓰는 곳 | 라이선스 |
 |---|---|---|
@@ -62,5 +64,6 @@ node server.js
 | [얼굴 메시의 삼각형 목록](https://github.com/tensorflow/tfjs-models), Google | 점 잇기 | Apache 2.0 |
 | [three.js](https://github.com/mrdoob/three.js) r160 | 3D | MIT |
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | 글꼴 | OFL 1.1 |
+| [Supertonic 3](https://supertonic3.github.io/), Supertone | 예제 목소리. 모델은 들어 있지 않음 | 모델 OpenRAIL-M, 코드 MIT |
 
 MediaPipe는 일부러 0.10.35를 씁니다. 1.0.0부터는 사용 통계를 Google로 보내기 때문입니다.

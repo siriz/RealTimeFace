@@ -49,15 +49,19 @@ function go(to) {
 }
 for (const article of articles) article.querySelector('h2 button').addEventListener('click', () => go(Number(article.dataset.step)));
 
-function working(key, values, part) {
-  $('fit-how').hidden = Boolean(key);
+// Says what is going on, in step 2 and on the photo. part: how much of it is done, 0 to 1, if that is known.
+function working(key, part) {
+  const known = part !== undefined, bar = $('wait').querySelector('progress');
+  $('fit-how').hidden = false;
   $('trouble').hidden = true;
-  $('working').hidden = !key;
+  $('working').hidden = $('wait').hidden = !key;
   if (!key) return;
-  write($('working').querySelector('p'), key, values);
-  const bar = $('working').querySelector('progress');
-  bar.hidden = part === undefined;
-  bar.value = part ?? 0;
+  for (const place of [$('working'), $('wait')]) {
+    write(place.querySelector('span'), key);
+    place.querySelector('b').textContent = known ? `${Math.floor(part * 100)}%` : '';
+  }
+  if (known) bar.value = part; else bar.removeAttribute('value');
+  $('wait').querySelector('small').hidden = !known;
 }
 
 // Says what is wrong and what helps. again: what the main button does, if not to choose another photo.
@@ -99,7 +103,7 @@ async function take(file) {
     stage.showPhoto(photo);
     show('photo');
     $('stage').dataset.raw = ''; // a photo that is not a face yet
-    await prepare((part) => { if (!late()) working('fit.loading', { percent: Math.floor(part * 100) }, part); });
+    await prepare((part) => { if (!late()) working('fit.loading', part); });
     if (late()) return;
     working('fit.looking');
     await painted();
@@ -180,7 +184,6 @@ addEventListener('drop', (e) => {
 const note = (key, bad = false) => { write($('sound-note'), key); $('sound-note').classList.toggle('bad', bad); };
 
 async function play(kind, address) {
-  note('talk.private');
   try { await sound.play(kind, address); } catch (error) { console.error(error); go(3); note('noSound.do', true); }
 }
 const sample = () => (sound.playing === 'sample' ? sound.stop() : play('sample', voice()));
@@ -190,7 +193,6 @@ $('sound').addEventListener('click', () => (sound.playing === 'file' ? sound.sto
 $('sound-file').addEventListener('change', ({ target }) => { if (target.files[0]) play('file', URL.createObjectURL(target.files[0])); target.value = ''; });
 $('mic').addEventListener('click', async () => {
   if (sound.playing === 'mic') return sound.stop();
-  note('talk.private');
   try { await sound.listen(); } catch (error) { console.error(error); note('noMic.do', true); }
 });
 
@@ -205,6 +207,7 @@ sound.onchange = () => {
   label($('hear'), 'stage.hear', 'sample');
   label($('mic'), 'talk.mic', 'mic');
   label($('sound'), 'talk.file', 'file');
+  note(sound.playing === 'sample' ? 'talk.voice' : 'talk.private');
 };
 
 const sliders = [...document.querySelectorAll('[type=range]')];
@@ -250,13 +253,13 @@ async function start() {
   write($('mesh-tell'), 'view.mesh.tell', { count: TRIANGLE_COUNT });
   sound.onchange();
   showSettings();
-  note('talk.private');
   go(1);
   const picture = new Image();
   picture.src = 'examples/face.jpg';
   const [points] = await Promise.all([fetch('examples/face.json').then((answer) => answer.json()), picture.decode(), speak(firstLanguage())]);
   try { stage = new Stage($('stage'), { calm }); } catch (error) {
     console.error(error);
+    opened();
     write($('example'), 'no3d.do');
     $('stage').dataset.step = 3; // there is nothing to hear either
     for (const control of document.querySelectorAll('#steps .do button, #views input')) control.disabled = true;
@@ -267,5 +270,11 @@ async function start() {
   stage.setView('face');
   if (!calm) stage.sway = { from: performance.now() };
   requestAnimationFrame(tick);
+  opened();
 }
-start();
+function opened() {
+  $('wait').hidden = true;
+  $('stage').classList.remove('loading');
+  for (const part of ['steps', 'views']) $(part).inert = false;
+}
+start().catch((error) => { console.error(error); $('stage').classList.add('lost'); });

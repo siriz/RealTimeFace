@@ -13,7 +13,8 @@ export default {
 
   fit: 'Turn it into 3D',
   'fit.how': 'Points are found on the face, joined into a mesh, and the photo is laid over it.',
-  'fit.loading': 'Getting the face finder: {percent}%',
+  'fit.loading': 'Getting the face finder ready',
+  'fit.once': 'About 15 MB, only the first time.',
   'fit.looking': 'Looking for the face',
   'fit.building': 'Building the face',
   'fit.another': 'Choose another photo',
@@ -26,6 +27,7 @@ export default {
   'talk.file': 'Sound file',
   'talk.stop': 'Stop',
   'talk.private': 'The sound is neither kept nor sent.',
+  'talk.voice': 'An AI voice made with Supertonic 3.',
   'talk.loud': 'Loud sounds open the jaw',
   'talk.high': 'High tones widen the mouth',
   'talk.adjust': 'Adjust the movement',
@@ -45,6 +47,8 @@ export default {
   'view.face.tell': 'The photo on the mesh. Drag to turn it.',
 
   'stage.label': 'The face. The arrow keys turn it, plus and minus move it closer or away, 0 shows the front.',
+  'stage.loading': 'Loading',
+  'stage.slow': 'If nothing appears, check your connection and reload the page.',
   'stage.example': 'Face made with AI',
   'stage.hear': 'Hear it talk',
   'stage.front': 'Front view',

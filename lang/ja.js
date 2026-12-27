@@ -13,7 +13,8 @@ export default {
 
   fit: '3Dにする',
   'fit.how': '顔の点を見つけ、メッシュにつなぎ、その上に写真を貼ります。',
-  'fit.loading': '顔認識を準備中 {percent}%',
+  'fit.loading': '顔認識を準備中',
+  'fit.once': '初回だけ、約15MBを読み込みます。',
   'fit.looking': '顔を探しています',
   'fit.building': '顔を組み立てています',
   'fit.another': '別の写真を選ぶ',
@@ -26,6 +27,7 @@ export default {
   'talk.file': '音声ファイル',
   'talk.stop': '停止',
   'talk.private': '音声は保存も送信もされません。',
+  'talk.voice': 'Supertonic 3で作ったAI音声です。',
   'talk.loud': '大きい音で、あごが開く',
   'talk.high': '高い音で、口が横に広がる',
   'talk.adjust': '動きの調整',
@@ -45,6 +47,8 @@ export default {
   'view.face.tell': 'メッシュに写真を貼った顔。ドラッグで回せます。',
 
   'stage.label': '顔。矢印キーで回転、プラスとマイナスで拡大・縮小、0で正面に戻ります。',
+  'stage.loading': '読み込み中',
+  'stage.slow': '表示されないときは、通信環境を確認してページを再読み込みしてください。',
   'stage.example': 'AIで作った顔',
   'stage.hear': '声を聞く',
   'stage.front': '正面に戻す',

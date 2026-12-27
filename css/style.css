@@ -11,7 +11,8 @@
 *{box-sizing:border-box;min-width:0;margin:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{height:100vh;height:100svh;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
-html:not(.ready) body>*{visibility:hidden} /* until the words of the language are there */
+html:not(.ready) body>*{visibility:hidden} /* until the words of the language are there, */
+html:not(.ready) :is(h1,#wait){visibility:visible} /* only the name and the line that says it is on its way */
 [hidden]{display:none!important}
 button,input,a{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);border-radius:22px;background:none;min-height:44px;padding:0 18px;line-height:1.25;transition:border-color .15s,background-color .15s,color .15s}
@@ -29,8 +30,8 @@ header p{margin-top:3px;font-size:14px;color:var(--soft)}
 #languages{grid-area:lang;display:flex;justify-content:flex-end;padding:14px calc(var(--pad) - 10px) 0}
 #languages button{border:0;border-radius:0;padding:0 10px;font-size:14px;color:var(--soft)}
 #languages [aria-pressed=true]{color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
-footer{grid-area:foot;padding:0 var(--pad) 22px;font-size:13px;color:var(--soft)}
-footer a{margin-left:14px;text-underline-offset:3px}
+footer{grid-area:foot;display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 var(--pad) 22px;font-size:13px;color:var(--soft)}
+footer a{text-underline-offset:3px;text-decoration-thickness:1px}
 
 /* The three steps: only the current one is open and coloured */
 #steps{grid-area:steps}
@@ -44,10 +45,12 @@ h2 i{font-style:normal;font-variant-numeric:tabular-nums;width:.7em}
 .private{display:flex;gap:8px;margin-top:4px;font-size:14px;line-height:1.45}.private svg{margin-top:1px;color:var(--soft)}
 .private+.small{padding-left:26px;margin-top:-6px}
 #fit-how{color:var(--soft);font-size:14px}
-#working{display:grid;gap:12px;font-variant-numeric:tabular-nums}
+#working b,#wait b{font-weight:inherit;font-variant-numeric:tabular-nums}
 #trouble{display:grid;gap:14px}#trouble p{color:var(--soft);font-size:14px}#trouble b{display:block;margin-bottom:3px;font-size:15px;font-weight:650;color:var(--ink)}
 progress{appearance:none;display:block;width:100%;height:3px;border:0;background:linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat}
-progress::-webkit-progress-bar{background:none}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}
+progress:indeterminate{background:linear-gradient(var(--accent),var(--accent)) -50% 0/33% 3px no-repeat,linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat;animation:run 1.6s ease-in-out infinite}
+@keyframes run{to{background-position:150% 0,0 1px}}
+progress::-webkit-progress-bar{background:none}progress::-webkit-progress-value{background:var(--accent)}progress::-moz-progress-bar{background:var(--accent)}progress:indeterminate::-webkit-progress-value{background:none}progress:indeterminate::-moz-progress-bar{background:none}
 #sound-note{font-size:13px;line-height:1.45;color:var(--soft)}#sound-note.bad{color:var(--ink)}
 dl{display:grid;gap:10px;margin-top:4px;font-size:13px;color:var(--soft)}dt{margin-bottom:5px}dd{height:3px;background:linear-gradient(var(--line),var(--line)) 0 1px/100% 1px no-repeat}
 dd i{display:block;height:3px;background:var(--accent);transform:scaleX(0);transform-origin:0 0}
@@ -71,7 +74,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opa
 #front{right:18px;min-height:36px;padding:0 14px;font-size:13px}
 #drop{top:50%;translate:0 -50%;font-size:18px;font-weight:650;opacity:0}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--accent);opacity:0}
-.dropping #stage::after,.dropping #drop{opacity:1}.dropping canvas{opacity:.18!important}.dropping :is(#example,#hear,#front,#picks){visibility:hidden}
+.dropping #stage::after,.dropping #drop{opacity:1}.dropping canvas{opacity:.18!important}.dropping :is(#example,#hear,#front,#picks,#wait){visibility:hidden}
+/* What the page is waiting for: below the face on the photo. A wait too short to notice shows nothing. */
+#wait{position:absolute;left:50%;bottom:8%;translate:-50% 0;display:grid;gap:12px;width:min(280px,100% - 32px);padding:16px 20px 18px;border:1px solid var(--line);background:var(--bg);pointer-events:none;animation:appear .3s .7s both}
+@keyframes appear{from{opacity:0;visibility:hidden}}
+#wait p{display:flex;justify-content:space-between;gap:12px;font-weight:650}
+#stage:not(.loading,[data-raw]) #wait,.loading #wait :is(p:first-child,small),#stage:not(.loading) #slow,.lost progress{display:none}
+.loading canvas{opacity:0!important}.loading :is(#example,#hear){visibility:hidden}
+.loading #wait{bottom:50%;width:180px;padding:0;border:0}
+#wait #slow{position:absolute;left:50%;top:16px;translate:-50% 0;width:min(280px,100vw - 32px);display:block;font-size:14px;font-weight:400;text-align:center;color:var(--soft);animation:appear .3s 20s both}.lost #slow{animation:none!important}
 #picks button{position:absolute;min-height:0;padding:0;border-color:var(--accent);border-radius:0;background:none}
 #picks button:is(:hover,:focus-visible){background:#6cc5cf2e}
 #picks span{position:absolute;left:-1px;top:-25px;min-width:24px;padding:0 7px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:650;line-height:24px}
@@ -103,9 +114,10 @@ legend{position:absolute;clip-path:inset(50%)}
   #languages{align-self:center;padding:0 8px 0 0}#languages button{padding:0 7px;font-size:13px}
   footer{display:none}
   #stage{border-block:1px solid var(--line)}#example{top:9px;font-size:12px}#hear{left:auto;right:10px;bottom:10px;translate:none}#front{left:10px;right:auto;bottom:10px} /* beside the chin, not on it */
+  #stage:not(.loading) #wait{left:0;bottom:0;translate:none;width:100%;gap:8px;padding:10px var(--pad) 12px;border-width:1px 0 0}
   #views{display:grid;grid-template-columns:repeat(4,1fr)}
   #views label,#views label:has(:checked){display:grid;place-items:center;min-height:42px;padding:0 4px;border:0;border-left:1px solid var(--line);font-size:14px;text-align:center}
-  #views label:first-of-type{border-left:0}#views input{inset:0;width:100%;height:100%;border:0;border-radius:0;opacity:0}#views :checked~small{display:none}
+  #views label:first-of-type{border-left:0}#views label:last-of-type{border-bottom:0}#views input{inset:0;width:100%;height:100%;border:0;border-radius:0;opacity:0}#views :checked~small{display:none}
   #views label:has(:checked)::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--ink)}
   #steps{display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:auto minmax(204px,auto);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   article{display:contents}
@@ -118,7 +130,7 @@ legend{position:absolute;clip-path:inset(50%)}
 }
 @media not all and (min-width:1180px) and (min-aspect-ratio:3/2){@media(orientation:landscape){
   body{grid-template:"stage head lang" auto "stage steps steps" minmax(0,1fr) "stage views views" auto/minmax(0,1fr) auto auto}
-  #steps{width:clamp(330px,34vw,380px);grid-template-rows:auto minmax(0,1fr);min-height:0}.do{max-height:none}
+  #steps{width:0;min-width:100%;grid-template-rows:auto minmax(0,1fr);min-height:0}#views{min-width:clamp(330px,34vw,380px)}.do{max-height:none}
   #stage{border-block:0;border-right:1px solid var(--line)}#views{border-top:1px solid var(--line)}
 }}
 @media not all and (min-width:1180px) and (min-aspect-ratio:3/2){@media(max-height:700px) and (orientation:portrait){
@@ -128,4 +140,4 @@ legend{position:absolute;clip-path:inset(50%)}
   button:hover{border-color:var(--soft)}.main:hover{border-color:var(--ink);background:var(--ink)}
   :is(#languages button,footer a,h2 button,summary,#views label):hover{color:var(--ink)}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}progress:indeterminate{background-position:50% 0,0 1px;animation:breathe 1.6s ease-in-out infinite alternate}@keyframes breathe{from{opacity:.35}}}

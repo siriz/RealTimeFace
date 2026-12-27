@@ -41,7 +41,7 @@ The app listens to the sound, not to the words, so the lips do not form each let
 
 | Path | What it does |
 |---|---|
-| `js/find.js` | Finds the face with MediaPipe. It is loaded only when a photo is chosen |
+| `js/find.js` | Finds the face with MediaPipe. It needs about 15 MB, which are loaded only when a photo is chosen, with their progress shown |
 | `js/face.js` | Makes the mesh, lays the photo over it and moves it |
 | `js/stage.js` | Shows the photo, the points, the mesh and the face in the same place |
 | `js/sound.js` | Listens to the voice, the sound file or the microphone |
@@ -50,11 +50,13 @@ The app listens to the sound, not to the words, so the lips do not form each let
 
 ## Example face and voices
 
-The face in `examples/` was made with AI, with Google's Nano Banana. It is not a real person. The voices are AI voices too, made with Supertonic 3.
+The face in `examples/` was made with AI, with Google's Nano Banana. It is not a real person.
+
+The three voices are AI voices made with [Supertonic 3](https://supertonic3.github.io/), an open-weight text-to-speech model by [Supertone](https://supertone.ai) that speaks 31 languages and runs on your own computer. They are its preset voice F2. The app contains only the recordings, not the model: the [model](https://huggingface.co/Supertone/supertonic-3) and its [code](https://github.com/supertone-inc/supertonic) are separate.
 
 ## Licence
 
-The code is under the [MIT License](LICENSE). The following keep their own licences, whose texts are in `licenses/`.
+The code is under the [MIT License](LICENSE). The following keep their own licences. The texts for everything that is included are in `licenses/`.
 
 | | Used for | Licence |
 |---|---|---|
@@ -62,5 +64,6 @@ The code is under the [MIT License](LICENSE). The following keep their own licen
 | [Triangles of the face mesh](https://github.com/tensorflow/tfjs-models), Google | Joining the points | Apache 2.0 |
 | [three.js](https://github.com/mrdoob/three.js) r160 | 3D | MIT |
 | [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | Letters | OFL 1.1 |
+| [Supertonic 3](https://supertonic3.github.io/), Supertone | Example voices. The model is not included | Model: OpenRAIL-M. Code: MIT |
 
 MediaPipe is kept at 0.10.35 on purpose: from 1.0.0 on, it sends usage statistics to Google.

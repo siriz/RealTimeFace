@@ -13,7 +13,8 @@ export default {
 
   fit: '3D로 맞추기',
   'fit.how': '얼굴의 점을 찾아 메시로 잇고, 그 위에 사진을 입힙니다.',
-  'fit.loading': '얼굴 인식 준비 중 {percent}%',
+  'fit.loading': '얼굴 인식 준비 중',
+  'fit.once': '처음 한 번만 약 15MB를 받습니다.',
   'fit.looking': '얼굴을 찾는 중',
   'fit.building': '얼굴을 만드는 중',
   'fit.another': '다른 사진 고르기',
@@ -26,6 +27,7 @@ export default {
   'talk.file': '소리 파일',
   'talk.stop': '멈추기',
   'talk.private': '소리는 저장하거나 보내지 않습니다.',
+  'talk.voice': 'Supertonic 3로 만든 AI 목소리입니다.',
   'talk.loud': '소리가 크면 턱이 열립니다',
   'talk.high': '소리가 높으면 입이 넓어집니다',
   'talk.adjust': '움직임 조절',
@@ -45,6 +47,8 @@ export default {
   'view.face.tell': '메시에 사진을 입힌 얼굴. 끌면 돌아갑니다.',
 
   'stage.label': '얼굴. 화살표 키로 돌리고, 더하기와 빼기로 확대하거나 축소하고, 0을 누르면 정면으로 돌아옵니다.',
+  'stage.loading': '불러오는 중',
+  'stage.slow': '화면이 나오지 않으면 인터넷 연결을 확인하고 새로고침해 주세요.',
   'stage.example': 'AI로 만든 얼굴',
   'stage.hear': '소리 듣기',
   'stage.front': '정면 보기',
