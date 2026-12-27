@@ -50,7 +50,7 @@ The app listens to the sound, not to the words, so the lips do not form each let
 
 ## Example face and voices
 
-The face in `examples/` was made with AI, with Google's Nano Banana. It is not a real person.
+The face in `examples/` was made with AI, in Google Gemini (Nano Banana). It is not a real person.
 
 The three voices are AI voices made with [Supertonic 3](https://supertonic3.github.io/), an open-weight text-to-speech model by [Supertone](https://supertone.ai) that speaks 31 languages and runs on your own computer. They are its preset voice F2. The app contains only the recordings, not the model: the [model](https://huggingface.co/Supertone/supertonic-3) and its [code](https://github.com/supertone-inc/supertonic) are separate.
 

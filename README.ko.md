@@ -50,7 +50,7 @@ node server.js
 
 ## 예제 얼굴과 목소리
 
-`examples/`의 얼굴은 Google의 Nano Banana로 만든 AI 얼굴이고, 실제 사람이 아닙니다.
+`examples/`의 얼굴은 Google Gemini(Nano Banana)로 만든 AI 얼굴이고, 실제 사람이 아닙니다.
 
 목소리 세 개는 [Supertonic 3](https://supertonic3.github.io/)로 만든 AI 목소리입니다. Supertonic 3는 [Supertone](https://supertone.ai)이 공개한 음성 합성 모델로, 31개 언어를 말하고 내 컴퓨터에서 돌릴 수 있습니다. 기본으로 제공되는 목소리 F2를 썼습니다. 앱에는 만들어 둔 소리만 들어 있고 모델은 들어 있지 않습니다. [모델](https://huggingface.co/Supertone/supertonic-3)과 [코드](https://github.com/supertone-inc/supertonic)는 따로 공개되어 있습니다.
 
